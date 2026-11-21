@@ -81,6 +81,7 @@ func energy_state(state: Dictionary, now: int) -> Dictionary:
 	return {"amount":amount,"updated":now if amount>=maximum else last+gained*interval}
 
 func enter_mission(state: Dictionary, mission: Dictionary, now: int) -> Dictionary:
+	if state.has("mission_energy_hold"): return {}
 	var updated := state.duplicate(true)
 	if state.settings.get("free_play",false): return updated
 	var energy := energy_state(state,now)
@@ -88,6 +89,17 @@ func enter_mission(state: Dictionary, mission: Dictionary, now: int) -> Dictiona
 	if int(energy.amount)<cost: return {}
 	updated["energy"] = int(energy.amount)-cost
 	updated["energy_updated"] = int(energy.updated)
+	if cost>0: updated["mission_energy_hold"] = cost
+	return updated
+
+func recover_interrupted_mission(state: Dictionary, now: int) -> Dictionary:
+	if not state.has("mission_energy_hold"): return {}
+	var updated := state.duplicate(true)
+	var energy := energy_state(state,now)
+	var maximum := int(rules.energy_max)
+	updated["energy"] = mini(maximum,int(energy.amount)+int(state.mission_energy_hold))
+	updated["energy_updated"] = maxi(now,int(energy.updated)) if updated.energy==maximum else energy.updated
+	updated.erase("mission_energy_hold")
 	return updated
 
 func valid_backup(state: Variant) -> bool:

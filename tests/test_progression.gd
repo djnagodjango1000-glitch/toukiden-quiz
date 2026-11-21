@@ -47,6 +47,11 @@ func _initialize() -> void:
 	check(p.energy_state(entered,1299).amount==27,"5分未満回復しない")
 	check(p.energy_state(entered,1600).amount==29,"10分で2回復")
 	check(p.energy_state(entered,500).amount==27,"時計逆行は回復しない")
+	check(p.enter_mission(entered,missions[0],1000).is_empty(),"進行中の任務には二重に行動力を消費しない")
+	var recovered: Dictionary=p.recover_interrupted_mission(entered,1299)
+	check(recovered.energy==30 and not recovered.has("mission_energy_hold"),"中断した任務の行動力を戻す")
+	check(p.recover_interrupted_mission(recovered,1299).is_empty(),"復元を二重に適用しない")
+	entered.erase("mission_energy_hold")
 	entered.energy=1
 	check(p.enter_mission(entered,missions[0],1000).is_empty(),"不足では出陣不可")
 	entered.settings.free_play=true

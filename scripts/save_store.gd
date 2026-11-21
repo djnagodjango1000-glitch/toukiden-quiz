@@ -16,6 +16,10 @@ func valid(data: Variant) -> bool:
 		if not (data.get(field) is float or data.get(field) is int) or data[field] < 0: return false
 	for field in ["cleared", "reward_ids", "owned"]:
 		if not data.get(field) is Array: return false
+	if data.has("mission_energy_hold"):
+		var hold: Variant = data.mission_energy_hold
+		if not (hold is int or hold is float) or hold<1 or hold>1000 or hold!=int(hold):
+			return false
 	return data.get("settings") is Dictionary
 
 func upgraded(data: Dictionary) -> Dictionary:

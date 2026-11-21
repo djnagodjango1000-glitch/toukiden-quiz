@@ -60,6 +60,7 @@ func _ready() -> void:
 	save = store.load_save()
 	if not save.is_empty(): music.configure(save.get("settings",{}))
 	notice = store.error
+	recover_interrupted_mission()
 	show_title()
 
 func sync_clock() -> void:
@@ -173,12 +174,25 @@ func show_title() -> void:
 	label("鬼 問 戦 記",64,palette.dark)
 	label("巻物をひらき、知恵で鬼を討つ。",28)
 	space(40)
-	label("開発版  0.16.0\n特殊戦闘の動作検証用です。\n能力値・任務・戦闘順は暫定仕様です。",23)
+	label("開発版  0.17.0\n通信・ログインなしで遊べます。",23)
 	label("原作の画像・音楽・問題文は使用していません。",20)
 	space(50)
-	button("里へ",show_home,store.blocked)
+	button("里へ",show_home,store.blocked or save.has("mission_energy_hold"))
+	if save.has("mission_energy_hold"):
+		button("行動力の復元を再試行",func():
+			recover_interrupted_mission()
+			show_title())
 	if not notice.is_empty(): label(notice,23,Color("8a332d"))
 	if store.blocked: label("既存セーブは削除していません。保存ファイルの確認が必要です。",22)
+
+func recover_interrupted_mission() -> void:
+	var updated: Dictionary = progression.recover_interrupted_mission(save,int(Time.get_unix_time_from_system()))
+	if updated.is_empty(): return
+	if store.persist(updated):
+		save = updated
+		notice += ("\n" if not notice.is_empty() else "") + "中断した任務に使った行動力を戻しました。"
+	else:
+		notice = "行動力を戻せませんでした。\n" + store.error
 
 func show_home() -> void:
 	active_clock.set_running(false)
@@ -638,7 +652,7 @@ func show_settings() -> void:
 		var updated: Dictionary = save.duplicate(true)
 		updated.settings["free_play"] = not updated.settings.get("free_play",false)
 		if save_change(updated): show_settings())
-	label("任務報酬は帰還前に自動保存されます。\n保存先：user://save.json\n世代バックアップ：save.json.bak\n読み込み時は現在の進行を上書きする前に確認します。",23)
+	label("任務報酬は帰還前に自動保存されます。\n戦闘の途中でアプリを終了した場合、次回起動時に行動力が戻ります。",23)
 	button("演出の速さ："+("じっくり" if save.settings.get("relaxed_effects",false) else "テンポ優先"),func():
 		var updated: Dictionary = save.duplicate(true)
 		updated.settings["relaxed_effects"] = not updated.settings.get("relaxed_effects",false)
@@ -690,6 +704,8 @@ func backup_dialog(importing: bool) -> void:
 				label("対応していないか、破損したバックアップです。",22,Color("8a332d"))
 				return
 			var incoming: Dictionary = parser.data
+			var recovered: Dictionary = progression.recover_interrupted_mission(incoming,int(Time.get_unix_time_from_system()))
+			if not recovered.is_empty(): incoming = recovered
 			var confirm := ConfirmationDialog.new()
 			confirm.title = "バックアップの読み込み"
 			confirm.dialog_text = "現在の進行を読み込んだ内容で上書きします。\nハク：%d → %d / 所持ミタマ：%d → %d\n現在のデータは前世代のバックアップにも保存します。" % [save.haku,incoming.haku,save.owned.size(),incoming.owned.size()]
@@ -849,7 +865,7 @@ func show_battle() -> void:
 			var ornament = ScrollOrnament.new()
 			ornament.tier = int(q.difficulty)
 			scroll_button.add_child(ornament)
-		button("撤退して里へ（報酬なし）",show_home)
+		button("撤退して里へ（報酬なし）",retreat_battle)
 	elif model.status == "question":
 		var q: Dictionary = model.current_question
 		label(q.text,27)
@@ -1055,6 +1071,15 @@ func complete_musuhi(outcome: Dictionary) -> void:
 	notice = "ムスヒノ刻 %d問正解 / 追加ダメージ %d" % [model.musuhi_correct,outcome.damage]
 	resume_battle()
 
+func settle_mission_energy() -> bool:
+	if not save.has("mission_energy_hold"): return true
+	var updated := save.duplicate(true)
+	updated.erase("mission_energy_hold")
+	return save_change(updated)
+
+func retreat_battle() -> void:
+	if settle_mission_energy(): show_home()
+
 func show_result() -> void:
 	screen = "result"
 	clear_page("任務達成" if model.status == "won" else "敗北")
@@ -1064,6 +1089,7 @@ func show_result() -> void:
 		var results: Array = Challenges.evaluate(data.challenges.get(mission.id,[]),model.correct,model.answered,model.total_answer_ms,model.max_streak)
 		var bonus: int = Challenges.reward(results)
 		var updated: Dictionary = store.reward(save,mission,receipt,int(data.progression.orb_first_clear),int(data.progression.training_orb_interval),perfect,bonus)
+		updated.erase("mission_energy_hold")
 		if mission.get("training",false) and model.answered>0:
 			var score := int(floor(100.0*model.correct/model.answered))
 			updated["training_best"] = maxi(int(updated.get("training_best",0)),score)
@@ -1079,7 +1105,11 @@ func show_result() -> void:
 				label("%s　%s%s" % ["達成" if result.met else "未達成",result.label,"　+%dハク" % result.reward_haku if result.met else ""],21)
 		if perfect and int(mission.get("perfect_bonus_haku",0))>0:
 			label("通常クイズ全問正解！ 追加 %dハク" % int(mission.perfect_bonus_haku),26,palette.dark)
-	else: label("報酬はありません。里で準備を整えましょう。",26)
+	else:
+		if not settle_mission_energy():
+			button("保存を再試行",show_result)
+			return
+		label("報酬はありません。里で準備を整えましょう。",26)
 	if model.status == "won":
 		for item in data.story.chapters:
 			var chapter: Dictionary = item
