@@ -8,4 +8,6 @@ Android 7.0以上の64ビットARM向けデバッグ署名版。ログインな�
 
 0.16.0と同じパッケージ名、署名、セーブ形式を使用している。現在の『鬼問戦記』を削除せずに上書きインストールする。Pixel 6aのAndroid 17での実機検証は未実施。
 
+Android 15エミュレーターでは、x86_64の検証用APKをインストールし、機内モードでGodotのロゴまで表示した。タイトル以降の動作はGodotのヘッドレステストで確認している。
+
 SHA-256 `d943829119fd7ab3ca6a0b47c81652d0d889ececcd227c754fa41ee09336ece9`。署名証明書のSHA-256 `47acf8dc2b64dd402a0f673b5c368438decb46596a96cce5c76dabfc98beed0a`。通信をOS側で禁止したGodotのテスト結果は [TEST_RESULTS.md](../TEST_RESULTS.md) を参照。
