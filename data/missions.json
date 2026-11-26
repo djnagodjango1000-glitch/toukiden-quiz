@@ -1,0 +1,267 @@
+[
+  {
+    "id": "trial01",
+    "label": "仮任務一・初陣の問い",
+    "provisional": true,
+    "energy": 3,
+    "waves": [
+      [
+        "small"
+      ]
+    ],
+    "rewards": {
+      "haku": 100,
+      "xp": 10,
+      "material": 1
+    },
+    "unlocks": [
+      "trial02"
+    ],
+    "perfect_bonus_haku": 50
+  },
+  {
+    "id": "trial02",
+    "label": "仮任務二・群れを退けよ",
+    "provisional": true,
+    "energy": 5,
+    "waves": [
+      [
+        "small",
+        "swift"
+      ],
+      [
+        "small"
+      ]
+    ],
+    "rewards": {
+      "haku": 180,
+      "xp": 20,
+      "material": 1
+    },
+    "unlocks": [
+      "trial03"
+    ],
+    "perfect_bonus_haku": 80
+  },
+  {
+    "id": "trial03",
+    "label": "仮任務三・山門の角砕き",
+    "provisional": true,
+    "energy": 8,
+    "waves": [
+      [
+        "boss"
+      ]
+    ],
+    "rewards": {
+      "haku": 300,
+      "xp": 40,
+      "material": 1
+    },
+    "unlocks": [
+      "trial04"
+    ],
+    "perfect_bonus_haku": 120
+  },
+  {
+    "id": "training01",
+    "label": "修練・問いの稽古（仮）",
+    "training": true,
+    "provisional": true,
+    "energy": 2,
+    "waves": [
+      [
+        "small"
+      ]
+    ],
+    "rewards": {
+      "haku": 50,
+      "xp": 5,
+      "material": 1
+    },
+    "unlocks": []
+  },
+  {
+    "id": "trial04",
+    "label": "仮任務四・苔岩の牙獣",
+    "provisional": true,
+    "energy": 9,
+    "waves": [
+      [
+        "wolf_boss"
+      ]
+    ],
+    "rewards": {
+      "haku": 380,
+      "xp": 55,
+      "material": 2
+    },
+    "unlocks": [
+      "trial05"
+    ],
+    "perfect_bonus_haku": 150
+  },
+  {
+    "id": "trial05",
+    "label": "仮任務五・山道の連戦",
+    "provisional": true,
+    "energy": 10,
+    "waves": [
+      [
+        "small",
+        "swift"
+      ],
+      [
+        "boss"
+      ]
+    ],
+    "rewards": {
+      "haku": 500,
+      "xp": 70,
+      "material": 2
+    },
+    "unlocks": [
+      "trial06"
+    ],
+    "perfect_bonus_haku": 180
+  },
+  {
+    "id": "trial06",
+    "label": "仮任務六・三叉の山道",
+    "provisional": true,
+    "energy": 12,
+    "waves": [
+      [
+        "swift",
+        "small"
+      ],
+      [
+        "swift",
+        "swift"
+      ],
+      [
+        "wolf_boss"
+      ]
+    ],
+    "rewards": {
+      "haku": 620,
+      "xp": 90,
+      "material": 3
+    },
+    "unlocks": [
+      "trial07"
+    ],
+    "perfect_bonus_haku": 220
+  },
+  {
+    "id": "trial07",
+    "label": "仮任務七・霧の連峰",
+    "provisional": true,
+    "energy": 13,
+    "waves": [
+      [
+        "small",
+        "small"
+      ],
+      [
+        "wolf_boss"
+      ],
+      [
+        "small",
+        "swift"
+      ]
+    ],
+    "rewards": {
+      "haku": 720,
+      "xp": 110,
+      "material": 3
+    },
+    "unlocks": [
+      "trial08"
+    ],
+    "perfect_bonus_haku": 260
+  },
+  {
+    "id": "trial08",
+    "label": "仮任務八・二つの守り手",
+    "provisional": true,
+    "energy": 14,
+    "waves": [
+      [
+        "boss"
+      ],
+      [
+        "swift",
+        "small"
+      ],
+      [
+        "wolf_boss"
+      ]
+    ],
+    "rewards": {
+      "haku": 850,
+      "xp": 130,
+      "material": 4
+    },
+    "unlocks": [
+      "trial09"
+    ],
+    "perfect_bonus_haku": 300
+  },
+  {
+    "id": "trial09",
+    "label": "仮任務九・鬼の群れ",
+    "provisional": true,
+    "energy": 15,
+    "waves": [
+      [
+        "swift",
+        "swift"
+      ],
+      [
+        "small",
+        "small"
+      ],
+      [
+        "swift",
+        "small"
+      ],
+      [
+        "boss"
+      ]
+    ],
+    "rewards": {
+      "haku": 980,
+      "xp": 150,
+      "material": 4
+    },
+    "unlocks": [
+      "trial10"
+    ],
+    "perfect_bonus_haku": 340
+  },
+  {
+    "id": "trial10",
+    "label": "仮任務十・山道の決戦",
+    "provisional": true,
+    "energy": 16,
+    "waves": [
+      [
+        "wolf_boss"
+      ],
+      [
+        "boss"
+      ],
+      [
+        "wolf_boss"
+      ]
+    ],
+    "rewards": {
+      "haku": 1200,
+      "xp": 200,
+      "material": 5
+    },
+    "unlocks": [],
+    "perfect_bonus_haku": 420
+  }
+]
