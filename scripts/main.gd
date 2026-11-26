@@ -174,7 +174,7 @@ func show_title() -> void:
 	label("鬼 問 戦 記",64,palette.dark)
 	label("巻物をひらき、知恵で鬼を討つ。",28)
 	space(40)
-	label("開発版  0.17.0\n通信・ログインなしで遊べます。",23)
+	label("開発版  0.18.0\n通信・ログインなしで遊べます。",23)
 	label("原作の画像・音楽・問題文は使用していません。",20)
 	space(50)
 	button("里へ",show_home,store.blocked or save.has("mission_energy_hold"))
@@ -302,9 +302,10 @@ func show_missions() -> void:
 	for item in data.missions:
 		var m: Dictionary = item
 		if m.get("training",false): continue
-		var suffix := "  達成" if m.id in save.cleared else ""
-		button(m.label+suffix,func(): show_details(m),not unlocked(m))
-		label("報酬 %dハク / %d経験値" % [m.rewards.haku,m.rewards.xp],21)
+		var is_open := unlocked(m)
+		var suffix := "  達成" if m.id in save.cleared else ("" if is_open else "  未解放")
+		button(m.label+suffix,func(): show_details(m),not is_open)
+		if is_open: label("報酬 %dハク / %d経験値" % [m.rewards.haku,m.rewards.xp],21)
 	label("任務達成で次の任務が解放されます。",22)
 	button("領域選択に戻る",show_regions)
 
@@ -321,7 +322,9 @@ func show_details(m: Dictionary) -> void:
 	var energy: Dictionary = progression.energy_state(save,int(Time.get_unix_time_from_system()))
 	var free: bool = save.settings.get("free_play",false)
 	label("独自の仮任務 / 行動力 %d（所持 %d）%s" % [m.energy,energy.amount," 自由プレイ" if free else ""],24)
-	label("戦闘数 %d / 最大出現数 %d" % [m.waves.size(),m.waves[0].size()],26)
+	var max_enemies := 0
+	for wave in m.waves: max_enemies = maxi(max_enemies,wave.size())
+	label("戦闘数 %d / 最大出現数 %d" % [m.waves.size(),max_enemies],26)
 	label("報酬 %dハク / %d経験値" % [m.rewards.haku,m.rewards.xp],26)
 	if int(m.get("perfect_bonus_haku",0))>0:
 		label("挑戦：通常クイズ全問正解で追加 %dハク" % int(m.perfect_bonus_haku),22)
